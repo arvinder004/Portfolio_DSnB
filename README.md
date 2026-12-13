@@ -17,19 +17,18 @@ A modern, high-performance, and AI-integrated portfolio website for Arvinder Sin
 ## 🛠 Tech Stack
 
 - **Frontend**: React 18, Vite, TypeScript
-- **Styling**: Tailwind CSS, Shadcn UI, Framer Motion
+- **Styling**: Tailwind CSS, Shadcn UI (only the components in use), `next-themes`
 - **AI Integration**: Vercel AI SDK, Groq (`openai/gpt-oss-120b`)
-- **Backend/API**: Vercel Edge Functions (`api/chat.ts`)
+- **Backend/API**: Vercel serverless functions in `api/` (Node runtime)
 - **Data/State**: React Query, Vercel KV (for live GitHub stats)
 - **Deployment**: Vercel
 
 ## 💻 Getting Started Locally
 
-Because this project utilizes **Vercel Serverless Edge Functions** for the AI Chat API, you must use the Vercel CLI to run the local development server properly. 
+`npm run dev` serves the real `api/` handlers (chat, contact, GitHub stats) through a small Vite plugin in `vite.config.ts`, so the Vercel CLI isn't required.
 
 ### Prerequisites
 - Node.js 18+
-- [Vercel CLI](https://vercel.com/docs/cli) (`npm i -g vercel`)
 
 ### Setup Instructions
 
@@ -48,25 +47,27 @@ Because this project utilizes **Vercel Serverless Edge Functions** for the AI Ch
    CONTACT_FROM_EMAIL=your_verified_resend_domain_email
    CONTACT_TO_EMAIL=your_personal_email
 
-   # Optional: Vercel KV for GitHub Stats
-   KV_REST_API_URL=...
-   KV_REST_API_TOKEN=...
+   # Optional: Redis for the live GitHub section (hidden without it)
+   KV_REDIS_URL=redis://...
+   GITHUB_PAT=...      # enables the contribution heatmap
+   CRON_SECRET=...     # protects /api/sync-github
    ```
 
-3. Start the local development environment using Vercel CLI:
+3. Start the dev server:
    ```bash
-   npx vercel dev
+   npm run dev
    ```
-   *(Note: Do **not** use `npm run dev` if you want the `/api/chat` endpoint to function correctly, as Vite does not serve Vercel serverless functions natively).*
 
-4. Open your browser to the local URL provided by Vercel (typically `http://localhost:3000`).
+4. Open `http://localhost:8080`.
 
 ## 📁 Project Structure
 
 - `/src/data/portfolioData.ts`: The central data hub for the entire site.
 - `/src/components/portfolio`: All custom UI components, including the `GlobalChat` widget.
 - `/src/pages/Index.tsx`: The main landing page layout.
-- `/api/chat.ts`: The Vercel Edge function handling the AI streaming responses.
+- `/api/chat.ts`: AI chat — tool calling and NDJSON streaming.
+- `/api/sync-github.ts`, `/api/github-stats.ts`: nightly GitHub sync to Redis and the public read endpoint.
+- `/api/contact.ts`: contact form delivery via Resend.
 - `/src/index.css`: The core styling file containing the Architectural theme variables.
 
 ## 📄 License
