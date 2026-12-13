@@ -120,6 +120,84 @@ const createContactPlugin = (env: Record<string, string>): Plugin => ({
   },
 });
 
+/**
+ * Runs the real serverless handlers in /api during `npm run dev`, so the chat and
+ * GitHub stats work without the Vercel CLI. Handlers are loaded through Vite's SSR
+ * loader, so edits to api/*.ts apply on the next request.
+ */
+const createApiDevPlugin = (env: Record<string, string>): Plugin => ({
+  name: "api-dev",
+  configureServer(server) {
+    // Handlers read process.env, like on Vercel.
+    for (const [key, value] of Object.entries(env)) {
+      if (process.env[key] === undefined) process.env[key] = value;
+    }
+
+    // api/chat.ts — Web API style: export async function POST(req: Request): Response
+    server.middlewares.use("/api/chat", async (req, res) => {
+      if (req.method !== "POST") {
+        res.statusCode = 405;
+        res.end();
+        return;
+      }
+      try {
+        const chunks: Buffer[] = [];
+        for await (const chunk of req) chunks.push(chunk as Buffer);
+        const mod = await server.ssrLoadModule("/api/chat.ts");
+        const response: Response = await mod.POST(
+          new Request("http://localhost/api/chat", {
+            method: "POST",
+            headers: { "Content-Type": "application/json" },
+            body: Buffer.concat(chunks),
+          })
+        );
+        res.statusCode = response.status;
+        response.headers.forEach((value, key) => res.setHeader(key, value));
+        if (response.body) {
+          const reader = response.body.getReader();
+          for (;;) {
+            const { value, done } = await reader.read();
+            if (done) break;
+            res.write(value);
+          }
+        }
+        res.end();
+      } catch (error) {
+        server.config.logger.error(`[api-dev] /api/chat failed: ${error}`);
+        if (!res.headersSent) res.statusCode = 500;
+        res.end();
+      }
+    });
+
+    // api/github-stats.ts — Vercel Node style: (req, res) with res.status().json()
+    server.middlewares.use("/api/github-stats", async (req, res) => {
+      try {
+        const mod = await server.ssrLoadModule("/api/github-stats.ts");
+        const vercelRes = Object.assign(res, {
+          status(code: number) {
+            res.statusCode = code;
+            return vercelRes;
+          },
+          json(body: unknown) {
+            res.setHeader("Content-Type", "application/json");
+            res.end(JSON.stringify(body));
+            return vercelRes;
+          },
+          send(body: string) {
+            res.end(body);
+            return vercelRes;
+          },
+        });
+        await mod.default(req, vercelRes);
+      } catch (error) {
+        server.config.logger.error(`[api-dev] /api/github-stats failed: ${error}`);
+        res.statusCode = 500;
+        res.end();
+      }
+    });
+  },
+});
+
 // https://vitejs.dev/config/
 export default defineConfig(({ mode }) => {
   const env = loadEnv(mode, process.cwd(), "");
@@ -132,6 +210,7 @@ export default defineConfig(({ mode }) => {
   plugins: [
     react(),
     createContactPlugin(env),
+    createApiDevPlugin(env),
     mode === 'development' &&
     componentTagger(),
   ].filter(Boolean),
