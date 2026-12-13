@@ -1,5 +1,4 @@
 import { useQuery } from "@tanstack/react-query";
-import { formatDistanceToNow } from "date-fns";
 import { ExternalLink, GitFork, Github, Star } from "lucide-react";
 
 import { socials } from "@/data/portfolioData";
@@ -21,6 +20,20 @@ export type GitHubStatsData = {
   languages?: Array<{ name: string; count: number }>;
   contributions?: { total: number; weeks: ContributionDay[][] } | null;
   lastUpdated: string;
+};
+
+const relativeTime = (iso: string) => {
+  const seconds = (new Date(iso).getTime() - Date.now()) / 1000;
+  const units: Array<[Intl.RelativeTimeFormatUnit, number]> = [
+    ["day", 86400],
+    ["hour", 3600],
+    ["minute", 60],
+  ];
+  const rtf = new Intl.RelativeTimeFormat("en", { numeric: "auto" });
+  for (const [unit, size] of units) {
+    if (Math.abs(seconds) >= size) return rtf.format(Math.round(seconds / size), unit);
+  }
+  return "just now";
 };
 
 const fetchStats = async (): Promise<GitHubStatsData> => {
@@ -201,7 +214,7 @@ const GitHubStats = () => {
             </div>
 
             <p className="mt-4 text-xs text-muted-foreground">
-              Synced {formatDistanceToNow(new Date(data.lastUpdated), { addSuffix: true })}
+              Synced {relativeTime(data.lastUpdated)}
             </p>
           </>
         )}

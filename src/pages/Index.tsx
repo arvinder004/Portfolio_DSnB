@@ -6,7 +6,6 @@ import Projects from '@/components/portfolio/Projects';
 import Experience from '@/components/portfolio/Experience';
 import Contact from '@/components/portfolio/Contact';
 import Footer from '@/components/portfolio/Footer';
-import AnimatedBackground from '@/components/portfolio/AnimatedBackground';
 import SocialSidebar from '@/components/portfolio/SocialSidebar';
 import GlobalChat from '@/components/portfolio/GlobalChat';
 import { openGlobalChat } from '@/lib/siteActions';
@@ -19,7 +18,6 @@ import { testimonials } from '@/data/portfolioData';
 const Index = () => {
   return (
     <div className="min-h-screen bg-background text-foreground relative overflow-x-hidden">
-      <AnimatedBackground />
       <Navigation />
       <SocialSidebar />
       <GlobalChat />

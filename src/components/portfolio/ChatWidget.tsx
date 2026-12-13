@@ -410,7 +410,7 @@ const ChatWidget = ({ initialQuestion, onInitialQuestionSent }: ChatWidgetProps)
                         {isUser ? (
                           m.content
                         ) : (
-                          <div className="prose dark:prose-invert prose-p:leading-relaxed prose-pre:p-0 max-w-none text-sm">
+                          <div className="max-w-none text-sm leading-relaxed">
                             <ReactMarkdown
                               remarkPlugins={[remarkGfm]}
                               components={{
