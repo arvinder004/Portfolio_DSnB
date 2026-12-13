@@ -78,6 +78,10 @@ const Hero = () => {
               <img
                 src="/hero.jpg"
                 alt="Workspace with laptop and code on screen"
+                width={1200}
+                height={775}
+                loading="lazy"
+                decoding="async"
                 className="h-[260px] w-full object-cover object-center opacity-80 sm:h-[320px]"
               />
             </div>

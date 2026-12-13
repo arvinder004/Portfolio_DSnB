@@ -1,8 +1,18 @@
-import { useCallback, useEffect, useState } from "react";
-import { MessageCircle, X } from "lucide-react";
+import { lazy, Suspense, useCallback, useEffect, useState } from "react";
+import { Loader2, MessageCircle, X } from "lucide-react";
 import { Dialog, DialogContent, DialogTitle, DialogDescription } from "@/components/ui/dialog";
-import ChatWidget from "./ChatWidget";
 import { CLOSE_CHAT_EVENT, OPEN_CHAT_EVENT } from "@/lib/siteActions";
+
+// The chat (with its markdown renderer) is split out of the main bundle. It's
+// prefetched when the browser is idle or the visitor reaches for the button.
+const loadChatWidget = () => import("./ChatWidget");
+const ChatWidget = lazy(loadChatWidget);
+
+const ChatFallback = () => (
+  <div className="flex h-[85vh] max-h-[850px] w-full items-center justify-center rounded-[0.25rem] border border-border bg-background sm:h-[80vh]">
+    <Loader2 className="h-6 w-6 animate-spin text-muted-foreground" />
+  </div>
+);
 
 
 const popups = [
@@ -31,6 +41,16 @@ const GlobalChat = () => {
       window.removeEventListener(OPEN_CHAT_EVENT, handleOpen);
       window.removeEventListener(CLOSE_CHAT_EVENT, handleClose);
     };
+  }, []);
+
+  useEffect(() => {
+    const prefetch = () => void loadChatWidget();
+    if ("requestIdleCallback" in window) {
+      const id = window.requestIdleCallback(prefetch, { timeout: 5000 });
+      return () => window.cancelIdleCallback(id);
+    }
+    const t = setTimeout(prefetch, 3000);
+    return () => clearTimeout(t);
   }, []);
 
   const clearPendingQuestion = useCallback(() => setPendingQuestion(undefined), []);
@@ -79,6 +99,8 @@ const GlobalChat = () => {
         {/* Floating Action Button */}
         <button
           onClick={() => setIsOpen(true)}
+          onPointerEnter={() => void loadChatWidget()}
+          onFocus={() => void loadChatWidget()}
           aria-label="Open AI chat"
           className="group flex h-14 w-14 items-center justify-center rounded-full bg-primary text-primary-foreground shadow-lg transition-transform hover:scale-105"
         >
@@ -90,7 +112,9 @@ const GlobalChat = () => {
         <DialogContent className="max-w-5xl border-none bg-transparent shadow-none sm:rounded-none p-0 w-[95vw] sm:w-[90vw] max-h-[100dvh]">
           <DialogTitle className="sr-only">Chat with Arvinder's AI</DialogTitle>
           <DialogDescription className="sr-only">An AI assistant to answer questions about Arvinder's portfolio and experience.</DialogDescription>
-          <ChatWidget initialQuestion={pendingQuestion} onInitialQuestionSent={clearPendingQuestion} />
+          <Suspense fallback={<ChatFallback />}>
+            <ChatWidget initialQuestion={pendingQuestion} onInitialQuestionSent={clearPendingQuestion} />
+          </Suspense>
         </DialogContent>
       </Dialog>
     </>
