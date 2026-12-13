@@ -1,11 +1,9 @@
-import { useEffect, useState } from "react";
+import { useCallback, useEffect, useState } from "react";
 import { MessageCircle, X } from "lucide-react";
 import { Dialog, DialogContent, DialogTitle, DialogDescription } from "@/components/ui/dialog";
 import ChatWidget from "./ChatWidget";
+import { CLOSE_CHAT_EVENT, OPEN_CHAT_EVENT } from "@/lib/siteActions";
 
-export const openGlobalChat = () => {
-  window.dispatchEvent(new Event("open-chat"));
-};
 
 const popups = [
   "Hey! Ask me about Arvinder's experience.",
@@ -18,12 +16,24 @@ const GlobalChat = () => {
   const [isOpen, setIsOpen] = useState(false);
   const [popupText, setPopupText] = useState("");
   const [showPopup, setShowPopup] = useState(false);
+  const [pendingQuestion, setPendingQuestion] = useState<string | undefined>();
 
   useEffect(() => {
-    const handleOpen = () => setIsOpen(true);
-    window.addEventListener("open-chat", handleOpen);
-    return () => window.removeEventListener("open-chat", handleOpen);
+    const handleOpen = (event: Event) => {
+      const question = (event as CustomEvent<{ question?: unknown } | null>).detail?.question;
+      if (typeof question === "string" && question.trim()) setPendingQuestion(question.trim());
+      setIsOpen(true);
+    };
+    const handleClose = () => setIsOpen(false);
+    window.addEventListener(OPEN_CHAT_EVENT, handleOpen);
+    window.addEventListener(CLOSE_CHAT_EVENT, handleClose);
+    return () => {
+      window.removeEventListener(OPEN_CHAT_EVENT, handleOpen);
+      window.removeEventListener(CLOSE_CHAT_EVENT, handleClose);
+    };
   }, []);
+
+  const clearPendingQuestion = useCallback(() => setPendingQuestion(undefined), []);
 
   useEffect(() => {
     if (isOpen) {
@@ -69,6 +79,7 @@ const GlobalChat = () => {
         {/* Floating Action Button */}
         <button
           onClick={() => setIsOpen(true)}
+          aria-label="Open AI chat"
           className="group flex h-14 w-14 items-center justify-center rounded-full bg-primary text-primary-foreground shadow-lg transition-transform hover:scale-105"
         >
           <MessageCircle className="h-6 w-6 transition-transform group-hover:scale-110" />
@@ -79,7 +90,7 @@ const GlobalChat = () => {
         <DialogContent className="max-w-5xl border-none bg-transparent shadow-none sm:rounded-none p-0 w-[95vw] sm:w-[90vw] max-h-[100dvh]">
           <DialogTitle className="sr-only">Chat with Arvinder's AI</DialogTitle>
           <DialogDescription className="sr-only">An AI assistant to answer questions about Arvinder's portfolio and experience.</DialogDescription>
-          <ChatWidget />
+          <ChatWidget initialQuestion={pendingQuestion} onInitialQuestionSent={clearPendingQuestion} />
         </DialogContent>
       </Dialog>
     </>

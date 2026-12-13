@@ -1,5 +1,6 @@
-import { ChangeEvent, FormEvent, useState } from "react";
-import { Calendar, Github, Linkedin, Mail, MapPin, Phone, Send, Instagram } from "lucide-react";
+import { ChangeEvent, FormEvent, useEffect, useRef, useState } from "react";
+import { Calendar, Github, Linkedin, Mail, MapPin, Phone, Send } from "lucide-react";
+import { SubstackIcon, XIcon } from "./BrandIcons";
 
 import { Button } from "../ui/button";
 import { Card, CardContent, CardHeader, CardTitle } from "../ui/card";
@@ -7,6 +8,7 @@ import { Input } from "../ui/input";
 import { Label } from "../ui/label";
 import { Textarea } from "../ui/textarea";
 import { contact, socials } from "@/data/portfolioData";
+import { PREFILL_CONTACT_EVENT, type ContactDraft } from "@/lib/siteActions";
 
 const contactDetails = [
   {
@@ -45,11 +47,18 @@ const socialLinks = [
     icon: Linkedin,
   },
   {
-    label: "Instagram",
-    value: `@${socials.instagram.split("/").pop()}`,
-    href: socials.instagram,
-    description: "AI, coding content, and behind-the-scenes.",
-    icon: Instagram,
+    label: "X",
+    value: `@${socials.x.split("/").pop()}`,
+    href: socials.x,
+    description: "Quick thoughts on AI engineering and what I'm building.",
+    icon: XIcon,
+  },
+  {
+    label: "Substack",
+    value: socials.substack.split("/").pop() ?? "",
+    href: socials.substack,
+    description: "Longer write-ups on LLM systems and lessons learned.",
+    icon: SubstackIcon,
   },
 ];
 
@@ -71,6 +80,31 @@ const Contact = () => {
   const [formData, setFormData] = useState<FormState>(initialState);
   const [isSubmitting, setIsSubmitting] = useState(false);
   const [submitState, setSubmitState] = useState<{ type: "success" | "error"; message: string } | null>(null);
+  const [wasDrafted, setWasDrafted] = useState(false);
+  const formRef = useRef<HTMLFormElement>(null);
+
+  // The AI chat can draft a message; it lands here for the visitor to review and send.
+  useEffect(() => {
+    const handlePrefill = (event: Event) => {
+      const draft = (event as CustomEvent<ContactDraft>).detail ?? {};
+      const clean = (value: unknown, max: number) => (typeof value === "string" ? value.slice(0, max) : "");
+      setFormData((current) => ({
+        name: clean(draft.name, 100) || current.name,
+        email: clean(draft.email, 200) || current.email,
+        subject: clean(draft.subject, 150) || current.subject,
+        message: clean(draft.message, 2000) || current.message,
+      }));
+      setSubmitState(null);
+      setWasDrafted(true);
+      document.getElementById("contact")?.scrollIntoView({ behavior: "smooth" });
+      setTimeout(() => {
+        const firstEmpty = formRef.current?.querySelector<HTMLInputElement>("input:placeholder-shown");
+        firstEmpty?.focus({ preventScroll: true });
+      }, 600);
+    };
+    window.addEventListener(PREFILL_CONTACT_EVENT, handlePrefill);
+    return () => window.removeEventListener(PREFILL_CONTACT_EVENT, handlePrefill);
+  }, []);
 
   const handleChange = (event: ChangeEvent<HTMLInputElement | HTMLTextAreaElement>) => {
     const { name, value } = event.target;
@@ -105,6 +139,7 @@ const Contact = () => {
         message: result.message || "Your message has been sent successfully.",
       });
       setFormData(initialState);
+      setWasDrafted(false);
     } catch (error) {
       setSubmitState({
         type: "error",
@@ -131,12 +166,17 @@ const Contact = () => {
           </div>
 
           <div className="mt-12 grid gap-6 lg:grid-cols-[1.1fr_0.9fr]">
-            <Card className="glass-card border-white/10">
+            <Card className="glass-card border-foreground/10">
               <CardHeader className="relative z-10">
                 <CardTitle className="text-2xl">Send a message</CardTitle>
               </CardHeader>
               <CardContent className="relative z-10">
-                <form onSubmit={handleSubmit} className="space-y-5">
+                <form ref={formRef} onSubmit={handleSubmit} className="space-y-5">
+                  {wasDrafted ? (
+                    <div className="rounded-[0.25rem] border border-primary/30 bg-primary/10 px-4 py-3 text-sm text-foreground">
+                      Drafted by the AI assistant — review it, fill in anything missing, then hit send.
+                    </div>
+                  ) : null}
                   <div className="grid gap-5 sm:grid-cols-2">
                     <div className="space-y-2">
                       <Label htmlFor="name">Name</Label>
@@ -146,7 +186,7 @@ const Contact = () => {
                         value={formData.name}
                         onChange={handleChange}
                         placeholder="Your name"
-                        className="h-11 border-white/10 bg-background/40"
+                        className="h-11 border-foreground/10 bg-background/40"
                         required
                       />
                     </div>
@@ -159,7 +199,7 @@ const Contact = () => {
                         value={formData.email}
                         onChange={handleChange}
                         placeholder="you@example.com"
-                        className="h-11 border-white/10 bg-background/40"
+                        className="h-11 border-foreground/10 bg-background/40"
                         required
                       />
                     </div>
@@ -173,7 +213,7 @@ const Contact = () => {
                       value={formData.subject}
                       onChange={handleChange}
                       placeholder="What are you building?"
-                      className="h-11 border-white/10 bg-background/40"
+                      className="h-11 border-foreground/10 bg-background/40"
                       required
                     />
                   </div>
@@ -187,7 +227,7 @@ const Contact = () => {
                       onChange={handleChange}
                       placeholder="Share the goal, timeline, or problem space."
                       rows={7}
-                      className="resize-none border-white/10 bg-background/40"
+                      className="resize-none border-foreground/10 bg-background/40"
                       required
                     />
                   </div>
@@ -196,8 +236,8 @@ const Contact = () => {
                     <div
                       className={`rounded-2xl border px-4 py-3 text-sm ${
                         submitState.type === "success"
-                          ? "border-emerald-500/30 bg-emerald-500/10 text-emerald-200"
-                          : "border-destructive/30 bg-destructive/10 text-rose-200"
+                          ? "border-emerald-500/30 bg-emerald-500/10 text-emerald-700 dark:text-emerald-200"
+                          : "border-destructive/30 bg-destructive/10 text-rose-700 dark:text-rose-200"
                       }`}
                     >
                       {submitState.message}
@@ -213,14 +253,14 @@ const Contact = () => {
             </Card>
 
             <div className="space-y-6">
-              <Card className="glass-card border-white/10">
+              <Card className="glass-card border-foreground/10">
                 <CardHeader>
                   <CardTitle className="text-2xl">Reach me directly</CardTitle>
                 </CardHeader>
                 <CardContent className="space-y-5">
                   {contactDetails.map(({ label, value, href, icon: Icon }) => (
                     <div key={label} className="flex items-start gap-4">
-                      <div className="rounded-2xl border border-white/10 bg-white/5 p-3 text-primary">
+                      <div className="rounded-2xl border border-foreground/10 bg-foreground/5 p-3 text-primary">
                         <Icon className="h-4 w-4" />
                       </div>
                       <div>
@@ -238,7 +278,7 @@ const Contact = () => {
                 </CardContent>
               </Card>
 
-              <Card className="glass-card border-white/10">
+              <Card className="glass-card border-foreground/10">
                 <CardHeader>
                   <CardTitle className="text-2xl">Elsewhere</CardTitle>
                 </CardHeader>
@@ -249,10 +289,10 @@ const Contact = () => {
                       href={href}
                       target="_blank"
                       rel="noopener noreferrer"
-                      className="block rounded-[1.25rem] border border-white/10 bg-background/35 p-4 transition hover:border-primary/30 hover:bg-primary/5"
+                      className="block rounded-[1.25rem] border border-foreground/10 bg-background/35 p-4 transition hover:border-primary/30 hover:bg-primary/5"
                     >
                       <div className="flex items-start gap-4">
-                        <div className="rounded-2xl border border-white/10 bg-white/5 p-3 text-primary">
+                        <div className="rounded-2xl border border-foreground/10 bg-foreground/5 p-3 text-primary">
                           <Icon className="h-4 w-4" />
                         </div>
                         <div>
@@ -268,9 +308,9 @@ const Contact = () => {
                 </CardContent>
               </Card>
 
-              <Card className="glass-card border-white/10">
+              <Card className="glass-card border-foreground/10">
                 <CardContent className="flex items-start gap-4 p-6">
-                  <div className="rounded-2xl border border-white/10 bg-white/5 p-3 text-accent">
+                  <div className="rounded-2xl border border-foreground/10 bg-foreground/5 p-3 text-accent">
                     <Calendar className="h-4 w-4" />
                   </div>
                   <div>
