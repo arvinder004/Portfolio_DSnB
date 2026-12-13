@@ -37,14 +37,47 @@ const Navigation = () => {
     return () => window.removeEventListener("scroll", handleScroll);
   }, []);
 
+  // While the mobile menu is open, the page behind it must not scroll.
+  useEffect(() => {
+    if (!isOpen) return;
+    const root = document.documentElement;
+    const previous = root.style.overflow;
+    root.style.overflow = "hidden";
+
+    const onKeyDown = (e: KeyboardEvent) => e.key === "Escape" && setIsOpen(false);
+    // The menu only exists below lg; close it if the window grows past that.
+    const desktop = window.matchMedia("(min-width: 1024px)");
+    const onBreakpoint = (e: MediaQueryListEvent) => e.matches && setIsOpen(false);
+    window.addEventListener("keydown", onKeyDown);
+    desktop.addEventListener("change", onBreakpoint);
+
+    return () => {
+      root.style.overflow = previous;
+      window.removeEventListener("keydown", onKeyDown);
+      desktop.removeEventListener("change", onBreakpoint);
+    };
+  }, [isOpen]);
+
   const scrollToSection = (sectionId: string) => {
-    document.getElementById(sectionId)?.scrollIntoView({ behavior: "smooth" });
+    // Unlock before scrolling: smooth scroll doesn't run while overflow is hidden.
+    document.documentElement.style.overflow = "";
     setIsOpen(false);
+    document.getElementById(sectionId)?.scrollIntoView({ behavior: "smooth" });
   };
 
   return (
-    <nav className="fixed inset-x-0 top-0 z-50 px-4 pt-4 sm:px-6">
-      <div className="mx-auto max-w-6xl rounded-full border border-foreground/10 bg-background/75 px-4 backdrop-blur-xl sm:px-6">
+    <>
+    {isOpen ? (
+      // Backdrop: swallows taps and scroll gestures aimed at the page behind the menu.
+      <div
+        className="fixed inset-0 z-40 bg-background/60 backdrop-blur-sm lg:hidden"
+        onClick={() => setIsOpen(false)}
+        aria-hidden="true"
+      />
+    ) : null}
+    <nav className="fixed inset-x-0 top-0 z-50 lg:px-6 lg:pt-4">
+      {/* Below lg: flat full-width bar. The floating capsule is desktop-only. */}
+      <div className="mx-auto max-w-6xl border-b border-foreground/10 bg-background/85 px-4 backdrop-blur-xl sm:px-6 lg:rounded-full lg:border lg:bg-background/75">
         <div className="flex h-16 items-center justify-between">
           <button
             onClick={() => scrollToSection("hero")}
@@ -104,7 +137,7 @@ const Navigation = () => {
         </div>
 
         {isOpen ? (
-          <div className="border-t border-foreground/10 py-3 lg:hidden">
+          <div className="max-h-[calc(100dvh-4rem)] overflow-y-auto overscroll-contain border-t border-foreground/10 py-3 lg:hidden">
             <div className="space-y-2">
               {navItems.map((item) => (
                 <button
@@ -134,6 +167,7 @@ const Navigation = () => {
         ) : null}
       </div>
     </nav>
+    </>
   );
 };
 
