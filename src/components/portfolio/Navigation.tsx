@@ -12,6 +12,7 @@ const navItems = [
   { id: "skills", label: "Capabilities" },
   { id: "projects", label: "Work" },
   { id: "experience", label: "Experience" },
+  { id: "testimonials", label: "Testimonials" },
   { id: "contact", label: "Contact" },
 ];
 
@@ -47,17 +48,17 @@ const Navigation = () => {
         <div className="flex h-16 items-center justify-between">
           <button
             onClick={() => scrollToSection("hero")}
-            className="font-semibold tracking-tight text-foreground transition hover:text-primary"
+            className="whitespace-nowrap font-semibold tracking-tight text-foreground transition hover:text-primary"
           >
             Arvinder Singh Dhoul
           </button>
 
-          <div className="hidden items-center gap-2 md:flex">
+          <div className="hidden items-center gap-1 lg:flex xl:gap-2">
             {navItems.map((item) => (
               <button
                 key={item.id}
                 onClick={() => scrollToSection(item.id)}
-                className={`rounded-full px-4 py-2 text-sm transition ${
+                className={`whitespace-nowrap rounded-full px-3 py-2 text-sm transition xl:px-4 ${
                   activeSection === item.id
                     ? "bg-foreground/10 text-foreground"
                     : "text-muted-foreground hover:bg-foreground/5 hover:text-foreground"
@@ -68,10 +69,10 @@ const Navigation = () => {
             ))}
           </div>
 
-          <div className="hidden items-center gap-2 md:flex">
+          <div className="hidden items-center gap-2 lg:flex">
             <button
               onClick={openCommandPalette}
-              className="inline-flex h-9 items-center gap-1 rounded-full border border-foreground/10 bg-foreground/5 px-3 text-xs text-muted-foreground transition hover:text-foreground"
+              className="hidden h-9 xl:inline-flex items-center gap-1 rounded-full border border-foreground/10 bg-foreground/5 px-3 text-xs text-muted-foreground transition hover:text-foreground"
               aria-label="Open command palette"
               title="Command palette"
             >
@@ -90,11 +91,11 @@ const Navigation = () => {
             </Button>
           </div>
 
-          <div className="flex items-center gap-2 md:hidden">
+          <div className="flex items-center gap-2 lg:hidden">
           <ThemeToggle />
           <button
             onClick={() => setIsOpen((current) => !current)}
-            className="inline-flex rounded-full border border-foreground/10 bg-foreground/5 p-2 text-muted-foreground transition hover:text-foreground md:hidden"
+            className="inline-flex rounded-full border border-foreground/10 bg-foreground/5 p-2 text-muted-foreground transition hover:text-foreground lg:hidden"
             aria-label="Toggle menu"
           >
             {isOpen ? <X className="h-5 w-5" /> : <Menu className="h-5 w-5" />}
@@ -103,7 +104,7 @@ const Navigation = () => {
         </div>
 
         {isOpen ? (
-          <div className="border-t border-foreground/10 py-3 md:hidden">
+          <div className="border-t border-foreground/10 py-3 lg:hidden">
             <div className="space-y-2">
               {navItems.map((item) => (
                 <button
