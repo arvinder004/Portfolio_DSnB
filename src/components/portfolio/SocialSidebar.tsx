@@ -1,5 +1,6 @@
 import { useEffect, useState } from "react";
-import { Github, Linkedin, Mail, FileText, Instagram } from "lucide-react";
+import { Github, Linkedin, Mail, FileText } from "lucide-react";
+import { SubstackIcon, XIcon } from "./BrandIcons";
 import { socials, meta } from "@/data/portfolioData";
 
 const links = [
@@ -24,9 +25,14 @@ const links = [
     icon: FileText,
   },
   {
-    label: "Instagram",
-    href: socials.instagram,
-    icon: Instagram,
+    label: "X",
+    href: socials.x,
+    icon: XIcon,
+  },
+  {
+    label: "Substack",
+    href: socials.substack,
+    icon: SubstackIcon,
   },
 ];
 
@@ -46,10 +52,10 @@ const SocialSidebar = () => {
       }`}
     >
       {/* Top line */}
-      <div className="h-16 w-px bg-gradient-to-b from-transparent to-white/20" />
+      <div className="h-16 w-px bg-gradient-to-b from-transparent to-foreground/20" />
 
       {/* Icon buttons */}
-      <div className="flex flex-col items-center gap-2 rounded-2xl border border-white/10 bg-background/60 px-2 py-3 backdrop-blur-xl">
+      <div className="flex flex-col items-center gap-2 rounded-2xl border border-foreground/10 bg-background/60 px-2 py-3 backdrop-blur-xl">
         {links.map(({ label, href, icon: Icon }) => (
           <a
             key={label}
@@ -62,7 +68,7 @@ const SocialSidebar = () => {
             <Icon className="h-4 w-4 transition-transform duration-200 group-hover:scale-110" />
 
             {/* Tooltip */}
-            <span className="pointer-events-none absolute right-full mr-3 whitespace-nowrap rounded-lg border border-white/10 bg-background/90 px-2.5 py-1 text-xs font-medium text-foreground opacity-0 shadow-lg backdrop-blur-sm transition-opacity duration-150 group-hover:opacity-100">
+            <span className="pointer-events-none absolute right-full mr-3 whitespace-nowrap rounded-lg border border-foreground/10 bg-background/90 px-2.5 py-1 text-xs font-medium text-foreground opacity-0 shadow-lg backdrop-blur-sm transition-opacity duration-150 group-hover:opacity-100">
               {label}
             </span>
           </a>
@@ -70,7 +76,7 @@ const SocialSidebar = () => {
       </div>
 
       {/* Bottom line */}
-      <div className="h-16 w-px bg-gradient-to-t from-transparent to-white/20" />
+      <div className="h-16 w-px bg-gradient-to-t from-transparent to-foreground/20" />
     </div>
   );
 };

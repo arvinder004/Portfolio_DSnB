@@ -17,7 +17,8 @@ export const socials = {
   linkedin: "https://www.linkedin.com/in/arvinder004/",
   email: "asdhoul004@gmail.com",
   phone: "+353 89 256 2572",
-  instagram: "https://www.instagram.com/cyber_gabru",
+  x: "https://x.com/arvinder004",
+  substack: "https://substack.com/@13arvinder",
 };
 
 // ─── Hero Section ────────────────────────────────────────────
@@ -301,3 +302,90 @@ export const contact = {
   fastestContact:
     "Email works best for full-time roles, internship opportunities, freelance discussions, and AI product collaborations.",
 };
+
+// ─── Testimonials (LinkedIn recommendations) ─────────────────
+// The section hides itself while this list is empty.
+export type Testimonial = {
+  name: string;
+  role: string; // their title at the time, e.g. "Engineering Manager, Compucom CSI Systems"
+  relationship?: string; // e.g. "Managed Arvinder at Compucom"
+  group: "industry" | "academic";
+  date?: string; // e.g. "October 2026"
+  quote: string;
+  linkedinUrl?: string; // their profile
+};
+
+export const testimonials: Testimonial[] = [
+  {
+    name: "Shashikant Singh",
+    role: "Lead GenAI Engineer, Compucom CSI Systems",
+    relationship: "Managed Arvinder at Compucom",
+    group: "industry",
+    linkedinUrl: "https://www.linkedin.com/in/shashikantsngh",
+    quote: "Great work throughout your internship! I really appreciate your enthusiasm, willingness to learn, and the effort you’ve put in. Keep up the curiosity and positive attitude, You’re on the right track. Wishing you all the best for what’s ahead!",
+  },
+  {
+    name: "Rex Hiltz",
+    role: "Capability Center Architect II, Compucom CSI Systems",
+    relationship: "Senior colleague at Compucom",
+    group: "industry",
+    linkedinUrl: "https://www.linkedin.com/in/rex-hiltz-0a8199141/",
+    quote: "Arvinder Singh Dhoul is a versatile developer who brings practical experience across frontend development, API integration, and AI applications. He has contributed to user interfaces, backend services, data protection, and application performance improvements, demonstrating an ability to work across different parts of a product. I appreciate his willingness to communicate dependencies, support knowledge transfers, and take responsibility when challenges arise. I recommend Arvinder to teams looking for a developer who can contribute across the stack, collaborate with colleagues, and turn requirements into working features.",
+  },
+  {
+    name: "Bhavin Padiya",
+    role: "Senior Full Stack / AI Engineer, Compucom CSI Systems",
+    relationship: "Senior colleague at Compucom",
+    group: "industry",
+    linkedinUrl: "https://www.linkedin.com/in/bhavin-padiya-963528ba/",
+    quote: "I had the opportunity to work with Arvinder at Compucom, where he contributed to projects involving frontend development, API integration, and LLM integration. He was quick to learn, receptive to feedback, and consistently showed a strong interest in understanding both the technical and practical aspects of development.\n\nHe was a dependable team member and approached tasks with a positive attitude and willingness to take ownership. It was great working with him, and I wish him all the best in his higher studies and future career.",
+  },
+  {
+    name: "Dr. Ritu Ahluwalia",
+    role: "Professor & Head of Department (CSBS), GGITS",
+    relationship: "Head of Department",
+    group: "academic",
+    linkedinUrl: "https://www.linkedin.com/in/dr-rituahluwalia/",
+    quote: "Arvinder has the zeal to learn and take up challenging tasks to explore his full potential. His this quality of being a hard learner differentiates him from others. As a student he was very sincere and disciplined towards his studies and projects undertaken. He has always brought laurels to his alma mater and I am sure with all his hard work and confidence he will reach pinnacle of success and will be a valuable asset to the institution or organisation he associates with . Wishing him all the best in future endeavours. I proudly recommend him with full confidence and best wishes.",
+  },
+  {
+    name: "Dr. Ruchi Patel",
+    role: "Assistant Professor, GGITS",
+    relationship: "Mentor and research collaborator",
+    group: "academic",
+    linkedinUrl: "https://www.linkedin.com/in/prof-dr-ruchi-patel-9a5b4553/",
+    quote: "I had the pleasure of teaching and mentoring Arvinder Singh as a student of the 2022–2026 batch at Gyan Ganga Institute of Technology. Throughout his academic journey, he consistently demonstrated exceptional dedication, intellectual curiosity, and a genuine passion for Artificial Intelligence, Machine Learning, and Deep Learning.\n\nOne of Arvinder's greatest strengths is his research aptitude. We collaborated on several research papers, during which he demonstrated a strong ability to understand complex concepts, review literature critically, implement advanced methodologies, and contribute meaningful insights. His commitment to producing high-quality research and his eagerness to learn made him a valuable research collaborator.\n\nIn addition to his research contributions, Arvinder completed several impressive deep learning projects, successfully translating theoretical concepts into practical applications. He actively participated in various technical events, hackathons, and innovation challenges, consistently seeking opportunities to expand his knowledge and develop his problem-solving skills beyond the classroom.\n\nArvinder is a sincere, disciplined, and self-motivated individual who works well both independently and as part of a team. His analytical thinking, perseverance, and professional attitude distinguish him as a promising young researcher and engineer.\n\nAs Arvinder embarks on his journey to pursue a Master's degree, I am confident that he will thrive in a research-oriented environment and make significant contributions to the field of Artificial Intelligence. His strong technical foundation, research mindset, and enthusiasm for innovation make him exceptionally well-prepared for advanced studies.\n\nI wholeheartedly recommend Arvinder for his graduate studies and future professional endeavors. I am certain he will continue to excel academically and make meaningful contributions to the global research and technology community. I wish him every success in this exciting new chapter of his journey.",
+  },
+  {
+    name: "Dr. Siddharth Bhalerao",
+    role: "Professor, GGITS",
+    relationship: "Taught Arvinder AI and IoT",
+    group: "academic",
+    linkedinUrl: "https://www.linkedin.com/in/siddharth-bhalerao-ph-d-94448314/",
+    quote: "I taught Arvinder two subjects during his college, AI and IoT, and found him to be a sincere and hardworking student. He is intelligent, quick to learn, and has a good understanding of AI and related technologies. He showed genuine interest in learning and was always willing to explore new concepts and technologies. He has a good foundation in AI and NLP and a clear interest in understanding how these technologies can be applied to real-world problems. Beyond his technical skills, I have found him to be polite, humble, and easy to work with. He takes his work seriously, puts in consistent effort, and is always willing to learn and improve.\n\nI am confident that Arvinder will do well in his future career, especially in AI and other emerging technologies. I wish him all the best for his future endeavors.",
+  },
+  {
+    name: "Dr. Sameer Yadav",
+    role: "Associate Professor, GGITS",
+    relationship: "Mentor",
+    group: "academic",
+    linkedinUrl: "https://www.linkedin.com/in/dr-sameer-yadav-76248562/",
+    quote: "I had the opportunity to work with Arvinder and discuss several technical projects involving Computer Networks, security protocols, and smart home network architectures. Throughout our discussions, he consistently demonstrated a strong grasp of core networking concepts and their practical implementations, alongside an eagerness to tackle complex technical challenges and quickly master new technologies.\n\nArvinder is a curious, proactive, and motivated learner with a solid technical foundation. His analytical mindset and dedication make him a valuable asset to any technical team or academic endeavor. I wish him continued success in his higher studies and future professional career!",
+  },
+  {
+    name: "Dr. Neelesh Kumar Sahu",
+    role: "Professor, GGITS",
+    relationship: "Mentor; book chapter collaborator",
+    group: "academic",
+    linkedinUrl: "https://www.linkedin.com/in/neelesh-kumar-sahu-ph-d-99a5bb1b/",
+    quote: "I had the opportunity to work with Arvinder on a book chapter exploring the intersection of Robotics and Artificial Intelligence, particularly the role of collaborative robots (cobots) in modern industrial environments. Throughout the work, he demonstrated a genuine interest in emerging technologies, a willingness to explore technical concepts, and a responsible approach to research and collaboration.\n\nArvinder is a motivated and curious learner with a strong inclination towards AI and related technologies. I appreciate his enthusiasm for learning and his ability to contribute thoughtfully to technical discussions. I wish him all the best in his future academic and professional journey.",
+  },
+  {
+    name: "Romit Bhalla",
+    role: "Assistant Professor, GGITS",
+    relationship: "Mentor",
+    group: "academic",
+    linkedinUrl: "https://www.linkedin.com/in/romit-bhalla9646/",
+    quote: "It is rare for a professor to feel a sense of assurance and pride when watching a student grow technically—but some students genuinely earn that feeling.\n\nYour technical depth, curiosity, and ability to learn beyond the classroom are remarkable, especially at such a young age. As a professor, seeing a student become technically sound and confident is deeply rewarding. And sometimes, a student’s journey becomes an inspiration for the teacher too.\n\nKeep learning, keep building, and keep becoming better. Your journey has only just begun.",
+  },
+];
