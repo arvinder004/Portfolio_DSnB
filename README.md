@@ -6,6 +6,7 @@ A modern, high-performance, and AI-integrated portfolio website for Arvinder Sin
 
 - **AI-Powered Global Chat**: An interactive AI assistant powered by Groq and the Vercel AI SDK, utilizing a custom system prompt built from the portfolio's data. It can answer questions about experience, projects, skills, and contact information.
 - **Architectural UI Design**: A bespoke, highly-polished theme built with Tailwind CSS. It avoids typical "glassmorphism" tropes in favor of a unique Slate & Rust palette, snappy spring-based micro-interactions, and asymmetric layouts.
+- **Editorial typography**: Instrument Serif for display headings, Geist for body text and Geist Mono for auto-numbered section labels and stats, over a subtle film-grain background. Sections fade in on scroll with CSS scroll-driven animations (no JS, respects reduced motion).
 - **Single Source of Truth**: All portfolio content (experience, projects, skills, bio) is managed centrally in `src/data/portfolioData.ts`, making updates seamless.
 - **Dynamic Contact Form**: Integrated with Resend API for reliable, direct-to-inbox email delivery.
 - **Agentic chat actions**: The assistant uses tool calling to act on the page — scrolling to sections, offering the resume, and drafting a message into the contact form for the visitor to review. Follow-up questions are generated as structured data and shown as clickable chips. Conversations persist in `localStorage`.

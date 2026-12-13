@@ -11,19 +11,19 @@
     --card-foreground: 216 15% 12%;
     --popover: 0 0% 100%;
     --popover-foreground: 216 15% 12%;
-    --primary: 15 55% 45%;
+    --primary: 14 62% 44%;
     --primary-foreground: 0 0% 100%;
     --secondary: 40 15% 92%;
     --secondary-foreground: 216 15% 12%;
     --muted: 40 15% 92%;
     --muted-foreground: 216 8% 40%;
-    --accent: 15 55% 45%;
+    --accent: 14 62% 44%;
     --accent-foreground: 0 0% 100%;
     --destructive: 0 72% 50%;
     --destructive-foreground: 0 0% 100%;
     --border: 40 10% 84%;
     --input: 40 10% 84%;
-    --ring: 15 55% 45%;
+    --ring: 14 62% 44%;
     --radius: 0.25rem;
     --transition-snappy: all 180ms cubic-bezier(0.175, 0.885, 0.32, 1.275);
     --sidebar-background: 40 20% 97%;
@@ -45,7 +45,7 @@
     --popover: 220 10% 11%;
     --popover-foreground: 45 10% 90%;
     
-    --primary: 15 51% 50%; /* #C15B3E Copper / Terracotta */
+    --primary: 14 64% 55%; /* Terracotta */
     --primary-foreground: 0 0% 100%;
     
     --secondary: 216 12% 14%; /* Slightly lighter slate */
@@ -54,7 +54,7 @@
     --muted: 216 12% 14%;
     --muted-foreground: 220 10% 60%;
     
-    --accent: 15 51% 50%;
+    --accent: 14 64% 55%;
     --accent-foreground: 0 0% 100%;
     
     --destructive: 0 84% 60%;
@@ -62,7 +62,7 @@
     
     --border: 216 12% 18%; /* #2A2E35 */
     --input: 216 12% 18%;
-    --ring: 15 51% 50%;
+    --ring: 14 64% 55%;
     
     /* Slightly rounded but structured, not oversized */
     --radius: 0.25rem;
@@ -94,19 +94,32 @@
   }
   
   body {
-    @apply bg-background text-foreground antialiased;
-    font-family: "Manrope", sans-serif;
-    font-feature-settings: "cv02", "cv03", "cv04", "cv11";
-    /* Subtle dot grid for architectural feel */
-    background-image: radial-gradient(hsl(var(--foreground)/0.08) 1px, transparent 1px);
-    background-size: 24px 24px;
+    @apply bg-background font-sans text-foreground antialiased;
+    /* Film grain over a faint terracotta glow at the top of the page */
+    background-image:
+      url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='180' height='180'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='.8' numOctaves='3' stitchTiles='stitch'/%3E%3CfeColorMatrix type='saturate' values='0'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)' opacity='.07'/%3E%3C/svg%3E"),
+      radial-gradient(ellipse 80% 50% at 50% 0%, hsl(var(--primary) / 0.12), transparent 70%);
+    background-repeat: repeat, no-repeat;
+    background-size: 180px 180px, 100% 1100px;
+    counter-reset: section;
   }
 
-  /* High impact typography */
-  h1, h2, h3, h4, h5, h6 {
-    font-family: "Space Grotesk", sans-serif;
+  /* Editorial serif for display headings; sans for everything smaller */
+  h1, h2 {
+    @apply font-serif;
+    font-weight: 400;
+    font-synthesis: none;
+    letter-spacing: -0.01em;
+    text-wrap: balance;
+  }
+
+  h3, h4, h5, h6 {
     @apply tracking-tight;
     text-wrap: balance;
+  }
+
+  main > section:not(#chat-intro) {
+    counter-increment: section;
   }
   
   ::selection {
@@ -129,8 +142,18 @@
     @apply rounded-[0.25rem] border border-border bg-card px-6 py-8 sm:px-8;
   }
 
+  /* Terminal-style label, auto-numbered per section: "03 / Selected work" */
   .section-kicker {
-    @apply inline-flex items-center gap-2 border-l-2 border-primary bg-secondary px-4 py-2 text-xs font-semibold uppercase tracking-[0.24em] text-primary;
+    @apply inline-flex items-start gap-2 font-mono text-xs font-medium uppercase leading-5 tracking-[0.2em] text-primary;
+  }
+
+  main > section:not(#chat-intro) .section-kicker::before {
+    content: counter(section, decimal-leading-zero) " /";
+    @apply shrink-0 whitespace-nowrap text-muted-foreground;
+  }
+
+  .metric-card {
+    @apply border-t border-border pt-4;
   }
 
   .hero-gradient {
@@ -144,7 +167,7 @@
   }
   
   .eyebrow-line {
-    @apply inline-flex items-center gap-3 text-sm uppercase tracking-[0.3em] text-muted-foreground;
+    @apply inline-flex items-center gap-3 font-mono text-xs uppercase tracking-[0.25em] text-muted-foreground;
   }
 
   .eyebrow-line::before {
@@ -179,5 +202,27 @@
   to {
     opacity: 1;
     transform: translateY(0);
+  }
+}
+
+/* Sections ease in as they scroll into view (CSS-only; skipped where unsupported) */
+@supports (animation-timeline: view()) {
+  @media (prefers-reduced-motion: no-preference) {
+    .section-shell > div > * {
+      animation: reveal linear both;
+      animation-timeline: view();
+      animation-range: entry 0% entry 35%;
+    }
+  }
+}
+
+@keyframes reveal {
+  from {
+    opacity: 0;
+    translate: 0 28px;
+  }
+  to {
+    opacity: 1;
+    translate: 0 0;
   }
 }

@@ -139,7 +139,7 @@ const GitHubStats = () => {
             <div className="mt-10 grid gap-4 sm:grid-cols-2 lg:grid-cols-4">
               {statTiles.map(({ label, value }) => (
                 <div key={label} className="glass-card p-5 hover:translate-y-0">
-                  <p className="text-3xl font-bold tabular-nums">{value.toLocaleString()}</p>
+                  <p className="font-mono text-3xl font-medium tabular-nums">{value.toLocaleString()}</p>
                   <p className="mt-1 text-sm text-muted-foreground">{label}</p>
                 </div>
               ))}

@@ -1,5 +1,6 @@
 import type { Config } from "tailwindcss";
 import tailwindcssAnimate from "tailwindcss-animate";
+import defaultTheme from "tailwindcss/defaultTheme";
 
 export default {
 	darkMode: ["class"],
@@ -19,6 +20,11 @@ export default {
 			}
 		},
 		extend: {
+			fontFamily: {
+				sans: ['Geist', ...defaultTheme.fontFamily.sans],
+				serif: ['"Instrument Serif"', 'Georgia', ...defaultTheme.fontFamily.serif],
+				mono: ['"Geist Mono"', ...defaultTheme.fontFamily.mono],
+			},
 			colors: {
 				border: 'hsl(var(--border))',
 				input: 'hsl(var(--input))',

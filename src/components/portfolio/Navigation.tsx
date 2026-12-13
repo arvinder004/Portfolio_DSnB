@@ -81,7 +81,7 @@ const Navigation = () => {
         <div className="flex h-16 items-center justify-between">
           <button
             onClick={() => scrollToSection("hero")}
-            className="whitespace-nowrap font-semibold tracking-tight text-foreground transition hover:text-primary"
+            className="whitespace-nowrap font-serif text-xl text-foreground transition hover:text-primary"
           >
             Arvinder Singh Dhoul
           </button>

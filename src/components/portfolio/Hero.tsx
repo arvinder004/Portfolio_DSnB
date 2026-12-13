@@ -17,8 +17,7 @@ const Hero = () => {
   return (
     <section className="relative min-h-screen overflow-hidden px-4 pb-16 pt-32 sm:px-6 lg:px-8">
       <div className="absolute inset-0 hero-gradient" />
-      <div className="absolute inset-x-0 top-0 h-40 bg-gradient-to-b from-background to-transparent" />
-
+      
       <div className="relative mx-auto grid max-w-6xl items-end gap-10 lg:grid-cols-[1.25fr_0.75fr]">
         <div className="animate-fade-in-up">
           <span className="section-kicker">{meta.tagline}</span>
@@ -89,7 +88,7 @@ const Hero = () => {
             <div className="mt-5 grid gap-4">
               {hero.stats.map((item) => (
                 <div key={item.label} className="metric-card">
-                  <p className="text-2xl font-bold text-foreground">{item.value}</p>
+                  <p className="font-serif text-3xl text-foreground">{item.value}</p>
                   <p className="mt-2 text-sm leading-6 text-muted-foreground">{item.label}</p>
                 </div>
               ))}

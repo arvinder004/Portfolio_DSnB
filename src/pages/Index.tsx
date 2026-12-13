@@ -17,7 +17,7 @@ import { testimonials } from '@/data/portfolioData';
 
 const Index = () => {
   return (
-    <div className="min-h-screen bg-background text-foreground relative overflow-x-hidden">
+    <div className="relative min-h-screen overflow-x-hidden text-foreground">
       <Navigation />
       <SocialSidebar />
       <GlobalChat />
