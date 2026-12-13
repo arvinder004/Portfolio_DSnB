@@ -1,8 +1,10 @@
 import { useEffect, useState } from "react";
-import { Download, Menu, X } from "lucide-react";
+import { Command, Download, Menu, X } from "lucide-react";
 
 import { Button } from "@/components/ui/button";
 import { meta } from "@/data/portfolioData";
+import { openCommandPalette } from "@/lib/siteActions";
+import ThemeToggle from "./ThemeToggle";
 
 const navItems = [
   { id: "hero", label: "Home" },
@@ -41,7 +43,7 @@ const Navigation = () => {
 
   return (
     <nav className="fixed inset-x-0 top-0 z-50 px-4 pt-4 sm:px-6">
-      <div className="mx-auto max-w-6xl rounded-full border border-white/10 bg-background/75 px-4 backdrop-blur-xl sm:px-6">
+      <div className="mx-auto max-w-6xl rounded-full border border-foreground/10 bg-background/75 px-4 backdrop-blur-xl sm:px-6">
         <div className="flex h-16 items-center justify-between">
           <button
             onClick={() => scrollToSection("hero")}
@@ -57,8 +59,8 @@ const Navigation = () => {
                 onClick={() => scrollToSection(item.id)}
                 className={`rounded-full px-4 py-2 text-sm transition ${
                   activeSection === item.id
-                    ? "bg-white/10 text-foreground"
-                    : "text-muted-foreground hover:bg-white/5 hover:text-foreground"
+                    ? "bg-foreground/10 text-foreground"
+                    : "text-muted-foreground hover:bg-foreground/5 hover:text-foreground"
                 }`}
               >
                 {item.label}
@@ -66,8 +68,17 @@ const Navigation = () => {
             ))}
           </div>
 
-          <div className="hidden md:block">
-            <Button variant="outline" size="sm" className="border-white/10 bg-white/5" asChild>
+          <div className="hidden items-center gap-2 md:flex">
+            <button
+              onClick={openCommandPalette}
+              className="inline-flex h-9 items-center gap-1 rounded-full border border-foreground/10 bg-foreground/5 px-3 text-xs text-muted-foreground transition hover:text-foreground"
+              aria-label="Open command palette"
+              title="Command palette"
+            >
+              <Command className="h-3.5 w-3.5" />K
+            </button>
+            <ThemeToggle />
+            <Button variant="outline" size="sm" className="border-foreground/10 bg-foreground/5" asChild>
               <a
                 href={meta.resumeUrl}
                 target="_blank"
@@ -79,17 +90,20 @@ const Navigation = () => {
             </Button>
           </div>
 
+          <div className="flex items-center gap-2 md:hidden">
+          <ThemeToggle />
           <button
             onClick={() => setIsOpen((current) => !current)}
-            className="inline-flex rounded-full border border-white/10 bg-white/5 p-2 text-muted-foreground transition hover:text-foreground md:hidden"
+            className="inline-flex rounded-full border border-foreground/10 bg-foreground/5 p-2 text-muted-foreground transition hover:text-foreground md:hidden"
             aria-label="Toggle menu"
           >
             {isOpen ? <X className="h-5 w-5" /> : <Menu className="h-5 w-5" />}
           </button>
+          </div>
         </div>
 
         {isOpen ? (
-          <div className="border-t border-white/10 py-3 md:hidden">
+          <div className="border-t border-foreground/10 py-3 md:hidden">
             <div className="space-y-2">
               {navItems.map((item) => (
                 <button
@@ -97,14 +111,14 @@ const Navigation = () => {
                   onClick={() => scrollToSection(item.id)}
                   className={`block w-full rounded-2xl px-4 py-3 text-left text-sm transition ${
                     activeSection === item.id
-                      ? "bg-white/10 text-foreground"
-                      : "text-muted-foreground hover:bg-white/5 hover:text-foreground"
+                      ? "bg-foreground/10 text-foreground"
+                      : "text-muted-foreground hover:bg-foreground/5 hover:text-foreground"
                   }`}
                 >
                   {item.label}
                 </button>
               ))}
-              <Button variant="outline" className="mt-2 w-full border-white/10 bg-white/5" asChild>
+              <Button variant="outline" className="mt-2 w-full border-foreground/10 bg-foreground/5" asChild>
                 <a
                   href={meta.resumeUrl}
                   target="_blank"

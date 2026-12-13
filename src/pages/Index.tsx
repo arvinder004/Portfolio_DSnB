@@ -8,8 +8,13 @@ import Contact from '@/components/portfolio/Contact';
 import Footer from '@/components/portfolio/Footer';
 import AnimatedBackground from '@/components/portfolio/AnimatedBackground';
 import SocialSidebar from '@/components/portfolio/SocialSidebar';
-import GlobalChat, { openGlobalChat } from '@/components/portfolio/GlobalChat';
+import GlobalChat from '@/components/portfolio/GlobalChat';
+import { openGlobalChat } from '@/lib/siteActions';
 import { Button } from '@/components/ui/button';
+import GitHubStats from '@/components/portfolio/GitHubStats';
+import CommandPalette from '@/components/portfolio/CommandPalette';
+import Testimonials from '@/components/portfolio/Testimonials';
+import { testimonials } from '@/data/portfolioData';
 
 const Index = () => {
   return (
@@ -18,6 +23,7 @@ const Index = () => {
       <Navigation />
       <SocialSidebar />
       <GlobalChat />
+      <CommandPalette />
       
       <main className="relative z-10">
         <section id="chat-intro" className="relative flex min-h-[100dvh] flex-col items-center justify-center px-4 py-16 sm:px-6 lg:px-8">
@@ -35,7 +41,7 @@ const Index = () => {
             </div>
             
             <div className="mt-8 flex w-full flex-col items-center gap-6 animate-fade-in-up stagger-1">
-              <Button size="lg" className="h-14 px-8 text-lg bg-primary text-primary-foreground hover:bg-primary/90" onClick={openGlobalChat}>
+              <Button size="lg" className="h-14 px-8 text-lg bg-primary text-primary-foreground hover:bg-primary/90" onClick={() => openGlobalChat()}>
                 Experience the Future
               </Button>
               <p className="text-sm font-bold uppercase tracking-widest text-muted-foreground">
@@ -66,10 +72,20 @@ const Index = () => {
           <Projects />
         </section>
         
+        <section id="github" className="scroll-mt-24">
+          <GitHubStats />
+        </section>
+
         <section id="experience">
           <Experience />
         </section>
         
+        {testimonials.length > 0 ? (
+          <section id="testimonials">
+            <Testimonials />
+          </section>
+        ) : null}
+
         <section id="contact">
           <Contact />
         </section>
