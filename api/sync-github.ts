@@ -55,11 +55,36 @@ export default async function handler(req: VercelRequest, res: VercelResponse) {
         url: r.html_url,
       }));
 
+    // Language breakdown across own (non-fork) repos, by repo count
+    const languageCounts: Record<string, number> = {};
+    for (const r of repos as Array<Record<string, unknown>>) {
+      if (r.fork || !r.language) continue;
+      const lang = r.language as string;
+      languageCounts[lang] = (languageCounts[lang] ?? 0) + 1;
+    }
+    const languages = Object.entries(languageCounts)
+      .sort((a, b) => b[1] - a[1])
+      .slice(0, 6)
+      .map(([name, count]) => ({ name, count }));
+
+    // Contribution calendar (GraphQL requires a token; skipped without one)
+    let contributions: { total: number; weeks: Array<Array<{ date: string; count: number; level: number }>> } | null = null;
+    if (githubToken) {
+      try {
+        contributions = await fetchContributions(githubUsername, githubToken);
+      } catch (e) {
+        console.warn("[github-sync] Could not fetch contributions:", e);
+      }
+    }
+
     const stats = {
       username: githubUsername,
       publicRepos: publicReposCount,
+      followers: profile.followers,
       totalStars,
       topRepos,
+      languages,
+      contributions,
       lastUpdated: new Date().toISOString(),
     };
 
@@ -82,4 +107,45 @@ export default async function handler(req: VercelRequest, res: VercelResponse) {
     console.error("[github-sync] Error fetching Github stats:", error);
     return res.status(500).json({ error: "Internal Server Error" });
   }
+}
+
+
+const LEVELS: Record<string, number> = {
+  NONE: 0,
+  FIRST_QUARTILE: 1,
+  SECOND_QUARTILE: 2,
+  THIRD_QUARTILE: 3,
+  FOURTH_QUARTILE: 4,
+};
+
+async function fetchContributions(username: string, token: string) {
+  const query = `query($login: String!) {
+    user(login: $login) {
+      contributionsCollection {
+        contributionCalendar {
+          totalContributions
+          weeks { contributionDays { date contributionCount contributionLevel } }
+        }
+      }
+    }
+  }`;
+  const res = await fetch("https://api.github.com/graphql", {
+    method: "POST",
+    headers: { Authorization: `bearer ${token}`, "Content-Type": "application/json" },
+    body: JSON.stringify({ query, variables: { login: username } }),
+  });
+  if (!res.ok) throw new Error(`GraphQL ${res.status}`);
+  const json = await res.json();
+  const calendar = json?.data?.user?.contributionsCollection?.contributionCalendar;
+  if (!calendar) throw new Error("No contribution calendar in response");
+  return {
+    total: calendar.totalContributions as number,
+    weeks: (calendar.weeks as Array<{ contributionDays: Array<Record<string, unknown>> }>).map((w) =>
+      w.contributionDays.map((d) => ({
+        date: d.date as string,
+        count: d.contributionCount as number,
+        level: LEVELS[d.contributionLevel as string] ?? 0,
+      }))
+    ),
+  };
 }
