@@ -8,6 +8,10 @@ A modern, high-performance, and AI-integrated portfolio website for Arvinder Sin
 - **Architectural UI Design**: A bespoke, highly-polished theme built with Tailwind CSS. It avoids typical "glassmorphism" tropes in favor of a unique Slate & Rust palette, snappy spring-based micro-interactions, and asymmetric layouts.
 - **Single Source of Truth**: All portfolio content (experience, projects, skills, bio) is managed centrally in `src/data/portfolioData.ts`, making updates seamless.
 - **Dynamic Contact Form**: Integrated with Resend API for reliable, direct-to-inbox email delivery.
+- **Agentic chat actions**: The assistant uses tool calling to act on the page — scrolling to sections, offering the resume, and drafting a message into the contact form for the visitor to review. Follow-up questions are generated as structured data and shown as clickable chips. Conversations persist in `localStorage`.
+- **Live GitHub section**: A nightly cron (`api/sync-github.ts`) stores repo stats, languages and the contribution calendar in Redis; `api/github-stats.ts` serves them (CDN-cached) to the "Live from GitHub" section. The contribution heatmap needs `GITHUB_PAT`.
+- **Command palette**: Press ⌘K / Ctrl+K to jump to sections, ask the AI a question, copy the email, open the resume, or switch theme.
+- **Light & dark themes** via `next-themes` (dark by default).
 - **Markdown Chat Support**: The AI chat supports rich markdown formatting and tables via `react-markdown` and `remark-gfm`.
 
 ## 🛠 Tech Stack
