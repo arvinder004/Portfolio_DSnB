@@ -20,7 +20,7 @@ const Projects = () => {
                 how I think from prototype through deployment.
               </p>
             </div>
-            <div className="rounded-[1.5rem] border border-white/10 bg-white/5 px-5 py-4 text-sm text-muted-foreground">
+            <div className="rounded-[1.5rem] border border-foreground/10 bg-foreground/5 px-5 py-4 text-sm text-muted-foreground">
               <span className="block font-semibold text-foreground">Recent work now leans toward Agentic AI, RAG, and production apps</span>
               <span className="mt-1 block">Featured projects reflect the strongest overlap between LLM systems, ML, and product engineering.</span>
             </div>
@@ -49,7 +49,7 @@ const Projects = () => {
                     {stack.map((item) => (
                       <span
                         key={item}
-                        className="rounded-full border border-white/10 bg-white/5 px-3 py-2 text-sm text-foreground/90"
+                        className="rounded-full border border-foreground/10 bg-foreground/5 px-3 py-2 text-sm text-foreground/90"
                       >
                         {item}
                       </span>
@@ -60,7 +60,7 @@ const Projects = () => {
                 <div className="flex flex-col justify-between gap-6">
                   <div>
                     <p className="text-base leading-8 text-muted-foreground">{summary}</p>
-                    <div className="mt-6 rounded-[1.25rem] border border-white/10 bg-background/50 p-5">
+                    <div className="mt-6 rounded-[1.25rem] border border-foreground/10 bg-background/50 p-5">
                       <div className="flex items-center gap-3 text-sm font-semibold uppercase tracking-[0.18em] text-primary">
                         <Sparkles className="h-4 w-4" />
                         What stands out
@@ -71,7 +71,7 @@ const Projects = () => {
 
                   <div className="flex flex-wrap gap-3">
                     {githubUrl ? (
-                      <Button variant="outline" className="border-white/15 bg-white/5" asChild>
+                      <Button variant="outline" className="border-foreground/15 bg-foreground/5" asChild>
                         <a href={githubUrl} target="_blank" rel="noopener noreferrer">
                           <Github className="h-4 w-4" />
                           Source
@@ -93,7 +93,7 @@ const Projects = () => {
           })}
         </div>
 
-        <div className="mt-12 rounded-[2rem] border border-white/10 bg-white/[0.03] p-6 sm:p-8">
+        <div className="mt-12 rounded-[2rem] border border-foreground/10 bg-foreground/[0.03] p-6 sm:p-8">
           <p className="eyebrow-line">Project archive</p>
           <div className="mt-6 grid gap-3 sm:grid-cols-2 lg:grid-cols-3">
             {archiveProjects.map((project) => (
@@ -102,7 +102,7 @@ const Projects = () => {
                 href={project.githubUrl}
                 target="_blank"
                 rel="noopener noreferrer"
-                className="group flex items-center justify-between rounded-2xl border border-white/10 bg-background/40 px-4 py-4 text-sm text-muted-foreground transition hover:border-primary/30 hover:bg-primary/5 hover:text-foreground"
+                className="group flex items-center justify-between rounded-2xl border border-foreground/10 bg-background/40 px-4 py-4 text-sm text-muted-foreground transition hover:border-primary/30 hover:bg-primary/5 hover:text-foreground"
               >
                 <span>{project.title}</span>
                 <Github className="h-3.5 w-3.5 flex-shrink-0 opacity-40 transition group-hover:opacity-100 group-hover:text-primary" />

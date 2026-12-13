@@ -30,7 +30,7 @@ const About = () => {
               {about.tags.map((tag) => (
                 <span
                   key={tag}
-                  className="rounded-full border border-white/10 bg-white/5 px-4 py-2 text-sm text-foreground/90"
+                  className="rounded-full border border-foreground/10 bg-foreground/5 px-4 py-2 text-sm text-foreground/90"
                 >
                   {tag}
                 </span>

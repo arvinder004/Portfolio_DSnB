@@ -26,7 +26,7 @@ const Skills = () => {
               return (
                 <article key={title} className="glass-card p-6 sm:p-7">
                   <div className="flex items-start gap-4">
-                    <div className="rounded-2xl border border-white/10 bg-white/5 p-3 text-primary">
+                    <div className="rounded-2xl border border-foreground/10 bg-foreground/5 p-3 text-primary">
                       <Icon className="h-5 w-5" />
                     </div>
                     <div>
@@ -38,7 +38,7 @@ const Skills = () => {
                     {skills.map((skill) => (
                       <span
                         key={skill}
-                        className="rounded-full border border-white/10 bg-white/5 px-3 py-2 text-sm text-foreground/90"
+                        className="rounded-full border border-foreground/10 bg-foreground/5 px-3 py-2 text-sm text-foreground/90"
                       >
                         {skill}
                       </span>
@@ -53,7 +53,7 @@ const Skills = () => {
             {capabilityBands.map((band, index) => (
               <div
                 key={band.title}
-                className="rounded-[1.5rem] border border-white/10 bg-background/40 p-6 animate-fade-in-up"
+                className="rounded-[1.5rem] border border-foreground/10 bg-background/40 p-6 animate-fade-in-up"
                 style={{ animationDelay: `${index * 0.08}s` }}
               >
                 <div className="flex items-center gap-3">

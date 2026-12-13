@@ -17,7 +17,7 @@ const Experience = () => {
               {experiences.map((item) => (
                 <article key={`${item.company}-${item.role}`} className="glass-card p-6 sm:p-7">
                   <div className="flex items-start gap-4">
-                    <div className="rounded-2xl border border-white/10 bg-white/5 p-3 text-primary">
+                    <div className="rounded-2xl border border-foreground/10 bg-foreground/5 p-3 text-primary">
                       <BriefcaseBusiness className="h-5 w-5" />
                     </div>
                     <div>
@@ -45,7 +45,7 @@ const Experience = () => {
             <div className="space-y-6">
               <article className="glass-card p-6 sm:p-7">
                 <div className="flex items-start gap-4">
-                  <div className="rounded-2xl border border-white/10 bg-white/5 p-3 text-primary">
+                  <div className="rounded-2xl border border-foreground/10 bg-foreground/5 p-3 text-primary">
                     <BookOpen className="h-5 w-5" />
                   </div>
                   <div>
