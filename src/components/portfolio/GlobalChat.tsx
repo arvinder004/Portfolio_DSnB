@@ -9,7 +9,7 @@ const loadChatWidget = () => import("./ChatWidget");
 const ChatWidget = lazy(loadChatWidget);
 
 const ChatFallback = () => (
-  <div className="flex h-[85vh] max-h-[850px] w-full items-center justify-center rounded-[0.25rem] border border-border bg-background sm:h-[80vh]">
+  <div className="flex h-full w-full items-center justify-center bg-background sm:h-[80vh] sm:max-h-[850px] sm:rounded-[0.25rem] sm:border sm:border-border">
     <Loader2 className="h-6 w-6 animate-spin text-muted-foreground" />
   </div>
 );
@@ -54,6 +54,28 @@ const GlobalChat = () => {
   }, []);
 
   const clearPendingQuestion = useCallback(() => setPendingQuestion(undefined), []);
+
+  // Mobile browsers don't shrink the layout viewport for the on-screen keyboard or
+  // collapsing toolbars; track the *visible* viewport so the full-screen chat
+  // (and its input) always fits on screen.
+  useEffect(() => {
+    const vv = window.visualViewport;
+    if (!isOpen || !vv) return;
+    const root = document.documentElement;
+    const sync = () => {
+      root.style.setProperty("--chat-vh", `${vv.height}px`);
+      root.style.setProperty("--chat-top", `${vv.offsetTop}px`);
+    };
+    sync();
+    vv.addEventListener("resize", sync);
+    vv.addEventListener("scroll", sync);
+    return () => {
+      vv.removeEventListener("resize", sync);
+      vv.removeEventListener("scroll", sync);
+      root.style.removeProperty("--chat-vh");
+      root.style.removeProperty("--chat-top");
+    };
+  }, [isOpen]);
 
   useEffect(() => {
     if (isOpen) {
@@ -109,7 +131,13 @@ const GlobalChat = () => {
       </div>
 
       <Dialog open={isOpen} onOpenChange={setIsOpen}>
-        <DialogContent className="max-w-5xl border-none bg-transparent shadow-none sm:rounded-none p-0 w-[95vw] sm:w-[90vw] max-h-[100dvh]">
+        <DialogContent
+          // Don't pop the keyboard on touch devices just because the chat opened.
+          onOpenAutoFocus={(e) => {
+            if (!window.matchMedia("(pointer: fine)").matches) e.preventDefault();
+          }}
+          className="w-[90vw] max-w-5xl gap-0 border-none bg-transparent p-0 shadow-none sm:rounded-none max-sm:left-0 max-sm:top-[var(--chat-top,0px)] max-sm:h-[var(--chat-vh,100dvh)] max-sm:w-full max-sm:max-w-none max-sm:translate-x-0 max-sm:translate-y-0 max-sm:grid-rows-[minmax(0,1fr)] max-sm:data-[state=closed]:slide-out-to-left-0 max-sm:data-[state=closed]:slide-out-to-top-0 max-sm:data-[state=open]:slide-in-from-left-0 max-sm:data-[state=open]:slide-in-from-top-0"
+        >
           <DialogTitle className="sr-only">Chat with Arvinder's AI</DialogTitle>
           <DialogDescription className="sr-only">An AI assistant to answer questions about Arvinder's portfolio and experience.</DialogDescription>
           <Suspense fallback={<ChatFallback />}>

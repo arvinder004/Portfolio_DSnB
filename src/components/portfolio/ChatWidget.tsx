@@ -187,17 +187,23 @@ const ChatWidget = ({ initialQuestion, onInitialQuestionSent }: ChatWidgetProps)
   const messagesRef = useRef(messages);
   messagesRef.current = messages;
 
-  useEffect(() => {
-    const timeout = setTimeout(() => inputRef.current?.focus(), 100);
-    return () => clearTimeout(timeout);
+  // On touch devices, focusing the input pops the keyboard over the conversation,
+  // so only auto-focus where there's a mouse/trackpad.
+  const focusInput = useCallback(() => {
+    if (window.matchMedia("(pointer: fine)").matches) inputRef.current?.focus();
   }, []);
 
   useEffect(() => {
+    const timeout = setTimeout(focusInput, 100);
+    return () => clearTimeout(timeout);
+  }, [focusInput]);
+
+  useEffect(() => {
     if (!isLoading) {
-      inputRef.current?.focus();
+      focusInput();
       saveMessages(messages);
     }
-  }, [isLoading, messages]);
+  }, [isLoading, messages, focusInput]);
 
   useEffect(() => {
     scrollContainerRef.current?.scrollTo({
@@ -317,16 +323,17 @@ const ChatWidget = ({ initialQuestion, onInitialQuestionSent }: ChatWidgetProps)
   const resetChat = () => {
     setMessages([]);
     saveMessages([]);
-    inputRef.current?.focus();
+    focusInput();
   };
 
   const lastAssistantId = [...messages].reverse().find((m) => m.role === "assistant")?.id;
 
   return (
-    <div className="mx-auto w-full max-w-full animate-fade-in-up">
-      <div className="flex h-[85vh] sm:h-[80vh] max-h-[850px] w-full flex-col overflow-hidden rounded-[0.25rem] border border-border bg-background shadow-lg">
+    <div className="mx-auto h-full w-full max-w-full animate-fade-in-up sm:h-auto">
+      {/* Phones: fill the dialog (sized to the visible viewport). Larger screens: a floating panel. */}
+      <div className="flex h-full w-full flex-col overflow-hidden bg-background shadow-lg sm:h-[80vh] sm:max-h-[850px] sm:rounded-[0.25rem] sm:border sm:border-border">
         {/* Header */}
-        <div className="relative flex items-center justify-center border-b border-border bg-secondary px-4 py-4">
+        <div className="relative flex shrink-0 items-center justify-center border-b border-border bg-secondary px-4 py-4">
           {messages.length > 0 ? (
             <button
               onClick={resetChat}
@@ -399,9 +406,9 @@ const ChatWidget = ({ initialQuestion, onInitialQuestionSent }: ChatWidgetProps)
                     >
                       {isUser ? <User className="h-4 w-4" /> : <Bot className="h-4 w-4" />}
                     </div>
-                    <div className={`flex max-w-[85%] flex-col ${isUser ? "items-end" : "items-start"}`}>
+                    <div className={`flex min-w-0 max-w-[85%] flex-col ${isUser ? "items-end" : "items-start"}`}>
                       <div
-                        className={`rounded-[0.25rem] border px-4 py-2 text-sm text-left ${
+                        className={`max-w-full rounded-[0.25rem] border px-4 py-2 text-left text-sm [overflow-wrap:anywhere] ${
                           isUser
                             ? "bg-primary text-primary-foreground border-primary"
                             : "bg-secondary text-foreground border-border"
@@ -469,7 +476,7 @@ const ChatWidget = ({ initialQuestion, onInitialQuestionSent }: ChatWidgetProps)
         </div>
 
         {/* Input Area */}
-        <div className="border-t border-border p-3">
+        <div className="shrink-0 border-t border-border p-3 pb-[max(0.75rem,env(safe-area-inset-bottom))]">
           <form
             onSubmit={onSubmit}
             className="flex items-center gap-2 rounded-[0.25rem] border border-border bg-secondary p-1"
@@ -481,7 +488,6 @@ const ChatWidget = ({ initialQuestion, onInitialQuestionSent }: ChatWidgetProps)
               placeholder="Ask me anything..."
               onChange={(e) => setInput(e.target.value)}
               disabled={isLoading}
-              autoFocus
             />
             <Button
               id="chat-submit-btn"
